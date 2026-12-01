@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Hazri — voice wage passbook
 
-## Getting Started
+A daily-wage worker speaks their day ("Aaj Wakad site, Sharma thekedar, 9 ghante, 700 roz, 200 mile").
+Hazri reads it back in their language, saves it only after a spoken or tapped "haan", and keeps a
+running "you are owed" balance. Hindi, Marathi, Bhojpuri. No typing anywhere.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build && npm start      # http://localhost:3000
+npm test                        # parser + balance tests (22)
+node e2e.mjs                    # 30 browser checks with scripted speech; needs the server on :3456
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open in **Chrome or Edge** (desktop or Android). Speech uses the browser's Web Speech API, so no API keys are needed,
+but it does need a network connection.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What it is |
+|---|---|
+| `/` | Worker app: mic, read-back, passbook, "हिसाब सुनाओ" recap, PIN, first-run tutorial |
+| `/c?t=…` | Contractor's one-tap confirm page, opened from the worker's WhatsApp message |
+| `/record` | Dated, printable record (Print → Save as PDF). Marked "not a legal document" |
+| `/test` | Hidden stress test: 10 samples (clean, site noise, Marathi mix, Bhojpuri, tricky numbers) + live mic test |
 
-## Learn More
+## Demo script
 
-To learn more about Next.js, take a look at the following resources:
+1. First visit shows a 3-card spoken tutorial. The demo passbook is seeded: Ramesh, Sharma thekedar, Wakad, ₹3,500 owed for 11 days.
+2. Tap the yellow mic, say the sentence above. Hazri reads back "9 घंटे, 700 रुपये रोज़, 200 मिले, 500 बाकी। सही है?"
+3. Say "nahi", then "mile 300". Only the changed part is read back. Say "haan".
+4. Tap "हिसाब सुनाओ": "शर्मा ठेकेदार के … रुपये बाकी हैं, 11 दिन से।"
+5. Tap a row, then "ठेकेदार से पक्का कराओ" to share via WhatsApp; open the link and tap "हाँ, सही है". The row gets a "पक्का" stamp.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## English subtitles (for judges)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Every Hindi/Marathi/Bhojpuri label and spoken reply shows a small grey English meaning under it. They are there only so reviewers who don't read Devanagari can follow the demo. Turn them off with `GLOSS = false` in `src/components/gloss.tsx`.
 
-## Deploy on Vercel
+## Limits (honest)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Contractor replies are stored in `.data/confirm.json` on the server. That's fine for one demo server; use Postgres before deploying to serverless.
+- Speech recognition needs a network connection in Chrome. Offline, the passbook, recap and record still work, but new entries wait for the network.
+- Bhojpuri has no browser speech locale, so it listens and speaks through hi-IN with Bhojpuri wording.
+- The mic visual is adapted from kokonutui's AI Voice (21st.dev, MIT).
