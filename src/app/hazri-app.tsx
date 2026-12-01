@@ -8,7 +8,7 @@ import { Onboarding, Coach } from "@/components/onboarding";
 import { Keypad } from "@/components/keypad";
 import { En, Tx, setUiLang } from "@/components/gloss";
 import { LANGS, T, detectLang, speechLocale, type Lang } from "@/lib/i18n";
-import { abortListening, canListen, listen, micLevel, primeSpeech, speak, stopListening, type Heard } from "@/lib/voice";
+import { abortListening, canListen, isSpeaking, listen, micLevel, primeSpeech, speak, stopListening, stopSpeaking, type Heard } from "@/lib/voice";
 import { checkMath, missingFields, parseEntry, parseFieldOnly, parseNumberWords, parseYesNo, type Entry } from "@/lib/parse";
 import { balances, canonicalName, daysSince, flag, load, rowStatus, save, seed, shareToken, type Saved } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -51,6 +51,12 @@ export default function HazriApp() {
 
   // --- boot: stored data, language, tutorial, PIN, contractor replies ---
   useEffect(() => {
+    // Demo reset: /?reset=1 brings back the tutorial and seed data. Never wipes a PIN-protected passbook.
+    if (new URLSearchParams(location.search).has("reset") && !flag.get("pin")) {
+      Object.keys(localStorage).filter((k) => k.startsWith("hazri.")).forEach((k) => localStorage.removeItem(k));
+      sessionStorage.removeItem("hazri.open");
+    }
+    if (location.search) history.replaceState(null, "", location.pathname);
     let all = load();
     if (!flag.get("seeded")) {
       all = seed();
@@ -78,6 +84,20 @@ export default function HazriApp() {
           setEntries(next);
         })
         .catch(() => {}); // offline: statuses refresh next time
+  }, []);
+
+  // Any tap stops Hazri talking (the mic button handles its own tap). Leaving the page stops it too.
+  useEffect(() => {
+    const hush = (e: PointerEvent) => {
+      if (!(e.target as Element | null)?.closest?.("[data-mic]")) stopSpeaking();
+    };
+    document.addEventListener("pointerdown", hush);
+    window.addEventListener("pagehide", stopSpeaking);
+    return () => {
+      document.removeEventListener("pointerdown", hush);
+      window.removeEventListener("pagehide", stopSpeaking);
+      stopSpeaking();
+    };
   }, []);
 
   const persist = (next: Saved[]) => {
@@ -167,9 +187,12 @@ export default function HazriApp() {
   // --- the main voice flow ---
   const logDay = useCallback(async () => {
     if (busy.current) {
-      stopListening();
+      // While Hazri talks, a tap skips to listening; while it listens, a tap ends the sentence.
+      if (isSpeaking()) stopSpeaking();
+      else stopListening();
       return;
     }
+    stopSpeaking(); // e.g. the balance is still being read out: don't let the mic hear it
     if (!canListen()) {
       primeSpeech();
       await say(cur().noSupport, en.noSupport);
@@ -397,7 +420,9 @@ export default function HazriApp() {
 
       {/* the mic */}
       <section className={cn("flex flex-col items-center", draft ? "mt-7" : "mt-8")}>
-        <AI_Voice compact={!!draft} state={orb} level={level} label={orb === "listening" ? (lang === "en" ? "Stop" : "रोको") : t.tapToSpeak} onPress={logDay} />
+        <div data-mic>
+          <AI_Voice compact={!!draft} state={orb} level={level} label={orb === "listening" || orb === "speaking" ? (lang === "en" ? "Stop" : "रोको") : t.tapToSpeak} onPress={logDay} />
+        </div>
         <div className={cn("w-full text-center", !draft && "min-h-24")} aria-live="polite">
           {orb === "idle" && !reply && !draft && (
             <>

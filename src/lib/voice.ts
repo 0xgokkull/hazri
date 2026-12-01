@@ -77,6 +77,11 @@ export function primeSpeech() {
   if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance(""));
 }
 
+const synth = () => (typeof window !== "undefined" && "speechSynthesis" in window ? window.speechSynthesis : null);
+export const isSpeaking = () => !!synth()?.speaking;
+/** Stop talking now. A pending speak() resolves, so the voice flow simply moves on. */
+export const stopSpeaking = () => synth()?.cancel();
+
 /** Speak and resolve when finished. Picks a voice for the exact locale when the device has one. */
 export function speak(text: string, lang: string): Promise<void> {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return Promise.resolve();

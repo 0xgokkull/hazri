@@ -26,6 +26,8 @@ await ctx.addInitScript(() => {
   }
   window.SpeechRecognition = FakeRec;
   window.speechSynthesis.speak = (u) => { window.__spoken.push(u.text); setTimeout(() => u.onend?.(), 30); };
+  window.__cancels = 0;
+  window.speechSynthesis.cancel = () => { window.__cancels++; };
   navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error("no mic in test"));
 });
 
@@ -236,6 +238,18 @@ check("PIN removal needs the PIN", !(await page.evaluate(() => localStorage.getI
 const r1 = await page.evaluate(() => fetch("/api/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "e2e-x", status: "confirmed" }) }).then((r) => r.json()));
 const r2 = await page.evaluate(() => fetch("/api/confirm", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: "e2e-x", status: "disputed" }) }).then((r) => r.json()));
 check("contractor answer cannot be flipped", r1.status === "confirmed" && r2.status === "confirmed");
+
+// 12c. A tap anywhere stops Hazri talking
+const cancels0 = await page.evaluate(() => window.__cancels);
+await page.getByText("कुल बाकी").click();
+check("tapping the page stops speech", (await page.evaluate(() => window.__cancels)) > cancels0);
+
+// 12d. Demo reset link brings back the tutorial and seed data
+await page.goto(BASE + "/?reset=1");
+await page.getByText("बोलो, लिखना नहीं").waitFor();
+check("reset link clears the URL and shows the tutorial", !page.url().includes("reset"));
+for (const n of ["आगे", "आगे", "शुरू करो"]) await page.getByRole("button", { name: n }).click();
+check("reset restores the ₹3,500 demo", (await page.locator("main").innerText()).includes("₹3,500"));
 
 // 13. Bad contractor link
 await page.goto(BASE + "/c?t=garbage!!");
