@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Check, X } from "lucide-react";
 import { readToken } from "@/lib/store";
-import { En } from "@/components/gloss";
+import { En, setUiLang } from "@/components/gloss";
 
 type E = ReturnType<typeof readToken>;
 const rupee = (n: number | null) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
@@ -30,6 +30,7 @@ export default function ContractorPage() {
     else setFailed(true);
   };
 
+  setUiLang("hi"); // a Hindi document: keep its English notes even if the app is in English
   if (bad) return <p className="p-8 text-center">यह लिंक अधूरा है। मज़दूर से दोबारा भेजने को कहिए।<En>This link is incomplete. Ask the worker to send it again.</En></p>;
   if (!e) return null;
 

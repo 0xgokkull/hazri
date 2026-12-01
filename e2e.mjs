@@ -137,6 +137,23 @@ said = await spoken();
 check("Marathi readback", said.some((s) => s.includes("750 रुपये रोज") && s.includes("150 मिळाले") && s.includes("बरोबर आहे?")), said[0]);
 await page.getByRole("radio", { name: "हिंदी" }).click();
 
+// 8b. Speaking another language: Hazri asks to switch, in that language, then continues in it
+await spoken();
+await q({ text: "Today Wakad site, Sharma contractor, 9 hours, 700 a day, got 200" }, { text: "yes" }, { text: "yes" });
+await page.getByRole("button", { name: "बटन दबाओ और बोलो" }).click();
+await waitSpoken(/^Saved\.$/);
+said = await spoken();
+check("asks to switch to English when English is spoken", said.includes("You're speaking English. Switch to English?"), said.join(" | "));
+check("English readback after switching", said.some((s) => s.startsWith("Sharma, 9 hours, 700 rupees a day, 200 paid, 500 due") && s.endsWith("Correct?")), said.join(" | "));
+check("screen switches to English", (await page.locator("main").innerText()).includes("Total owed to you"));
+await shot("13-english-switch");
+await q({ text: "आज वाकड साइट, पाटील मुकादम, 8 तास, 700 रोज, 200 मिळाले" }, { text: "नाही" }, { text: "yes" });
+await page.getByRole("button", { name: "Tap the button and speak" }).click();
+await waitSpoken(/^Saved\.$/);
+said = await spoken();
+check("asks in Marathi when Marathi is spoken; 'no' keeps English", said.includes("तुम्ही मराठीत बोलताय. मराठी करू का?") && said.some((s) => s.startsWith("पाटील, 8 hours")), said.join(" | "));
+await page.getByRole("radio", { name: "हिंदी" }).click();
+
 // 9. Contractor confirmation round trip with first-time coach
 await page.locator("ul.ledger li button").first().click();
 await page.getByText("समझ गया").waitFor();

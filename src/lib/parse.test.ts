@@ -131,3 +131,18 @@ test('Marathi verb before contractor is not part of the name', () => {
   assert.equal(e.contractor, 'पाटील');
   assert.equal(e.site, 'वाकड');
 });
+
+test('English sentences', () => {
+  assert.deepEqual(
+    p('Today Wakad site, Sharma contractor, 9 hours, 700 a day, got 200'),
+    { date: '2026-12-01', hours: 9, rate: 700, paid: 200, due: 500, contractor: 'Sharma', site: 'Wakad' },
+  );
+  const y = p('Yesterday I worked 8 hours for Patil contractor, 600 per day, paid 600');
+  assert.equal(y.date, '2026-11-30');
+  assert.equal(y.rate, 600);
+  assert.equal(y.paid, 600);
+  assert.equal(y.contractor, 'Patil');
+  assert.equal(parseYesNo('yes'), 'yes');
+  assert.equal(parseYesNo('no, wrong'), 'no');
+  assert.equal(parseYesNo('यस'), 'yes');
+});

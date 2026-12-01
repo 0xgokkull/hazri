@@ -4,7 +4,8 @@
 
 A daily-wage worker speaks their day ("Aaj Wakad site, Sharma thekedar, 9 ghante, 700 roz, 200 mile").
 Hazri reads it back in their language, saves it only after a spoken or tapped "haan", and keeps a
-running "you are owed" balance. Hindi, Marathi, Bhojpuri. No typing anywhere.
+running "you are owed" balance. Hindi, Marathi, Bhojpuri and English: speak in any of them and Hazri
+asks (in that language) whether to switch. No typing anywhere.
 
 ## Run
 

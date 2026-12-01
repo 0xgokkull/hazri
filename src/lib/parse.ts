@@ -25,34 +25,34 @@ const table = (s: string) => {
 
 // Spellings are post-normalization: nukta removed, chandrabindu -> anusvara.
 const SMALL = table(`
-  1 ek एक, 2 do don दो दोन, 3 teen tin तीन, 4 char chaar चार, 5 paanch panch pach paach पांच पाच,
-  6 chhe chhah chah saha छह छः छे सहा, 7 saat sat सात, 8 aath aat ath आठ, 9 nau nou nav नौ नऊ,
-  10 das daha दस दहा, 11 gyarah gyara ग्यारह, 12 barah bara बारह, 13 terah तेरह, 14 chaudah चौदह,
+  1 ek one एक, 2 do don two दो दोन, 3 teen tin three तीन, 4 char chaar four चार, 5 paanch panch pach paach five पांच पाच,
+  6 chhe chhah chah saha six छह छः छे सहा, 7 saat sat seven सात, 8 aath aat ath eight आठ, 9 nau nou nav nine नौ नऊ,
+  10 das daha ten दस दहा, 11 gyarah gyara ग्यारह, 12 barah bara बारह, 13 terah तेरह, 14 chaudah चौदह,
   15 pandrah पंद्रह, 16 solah सोलह, 17 satrah सत्रह, 18 atharah अठारह, 19 unnis उन्नीस,
   20 bees bis vees बीस वीस, 25 pachees pachchis पच्चीस, 30 tees tis तीस, 40 chalis chaalis chalees चालीस,
   50 pachaas pachas pannas पचास पन्नास, 60 साठ, 70 sattar सत्तर, 80 assi ainshi अस्सी ऐंशी, 90 nabbe navvad नब्बे नव्वद`);
 const FRAC = table(`1.5 dedh ded deed डेढ दीड, 2.5 dhai dhaai adhai adhaai adich adeech ढाई अढाई अडीच`);
-const MUL = table(`100 sau shambhar shembhar सौ शंभर, 1000 hazaar hazar hajar hajaar हजार, 100000 lakh लाख`);
+const MUL = table(`100 sau shambhar shembhar hundred सौ शंभर, 1000 hazaar hazar hajar hajaar thousand हजार, 100000 lakh लाख`);
 const MOD = table(`
   0.25 sava savva sawa sawva सवा सव्वा, 0.5 saade sade saadhe sadhe साढे साडे,
   -0.25 paune pone paun pavne pawne paavne पौने पावणे पावने`);
 
 const KW: Record<NumField, Set<string>> = {
   hours: set('ghante ghanta ghantey ghante ghanto hours hour hrs hr taas tas घंटे घंटा घण्टे घंटों तास'),
-  rate: set('roz rozana roj roja rojana daily rate dihadi dihari hajri haziri majuri mazdoori pagar रोज रोजाना हाजरी दिहाडी मजदूरी पगार'),
-  paid: set('mile mila mili milal milala milale milali diye diya diye मिले मिला मिली मिळाले मिळाला मिळाली मिलल दिए दिये दिया'),
-  due: set('baaki baki baqi bacha bache udhaar udhar rahile बाकी बचा बचे उधार राहिले'),
+  rate: set('roz rozana roj roja rojana daily day rate wage dihadi dihari hajri haziri majuri mazdoori pagar रोज रोजाना हाजरी दिहाडी मजदूरी पगार'),
+  paid: set('mile mila mili milal milala milale milali diye diya diye paid got received मिले मिला मिली मिळाले मिळाला मिळाली मिलल दिए दिये दिया'),
+  due: set('baaki baki baqi bacha bache udhaar udhar rahile due balance pending remaining बाकी बचा बचे उधार राहिले'),
 };
 const CONTRACTOR_KW = set('thekedar thekedaar thekadar thekedaar contractor mukadam mukaddam maistry mistry mestri ठेकेदार मुकादम मिस्त्री');
 const SITE_KW = set('site sait saait साइट साईट');
 const LOC = set('pe par pa la me mein पे पर ला में मध्ये');
-const WORK = set('kaam kam काम');
-const DATE_OFFSET = table(`0 aaj aj आज, 1 kal kel कल काल, 2 parso parson परसों परवा`);
+const WORK = set('kaam kam work worked काम');
+const DATE_OFFSET = table(`0 aaj aj today आज, 1 kal kel yesterday कल काल, 2 parso parson परसों परवा`);
 const HONORIFIC = set('ji jee sahab saheb sahib bhai bhau seth sir जी साहब साहेब भाई भाऊ सेठ');
 const NEG = set('nahi nahin nai nahi nako नहीं नही नाही नको');
 const STOP = set(`kaam kam kiya kiye kia kela kel kelam keli kele kaile kailen kaini kailin ke ka ki ko ne se saath saathe sath pe par la me mein
   aur ani and hai tha the main mai mi maine mera maza mere hum humne wala wale vala rupaye rupaya rupay rupees rupee rs paisa
-  paise aaj aj kal parso parson with at on
+  paise aaj aj kal parso parson with at on today yesterday i my worked work for a an the of to was is it
   काम किया किये केले केला केली केलं केल कइलीं कइनी कइले के का की को ने से साथ पे पर ला में और आणि है था मैं मी मैंने रुपये रुपए रुपया पैसा पैसे आज कल काल परसों`);
 
 function normalize(s: string): string {
@@ -236,8 +236,8 @@ export function parseEntry(text: string, today: Date = new Date()): Partial<Entr
   return out;
 }
 
-const YES = set('haan haa ha han haanji hanji ji sahi theek thik barobar ho hoy yes yeah ok okay correct right हां हा हो होय सही ठीक बरोबर जी');
-const NO = set('nahi nahin nai nako galat no nope wrong chuk नहीं नही नाही नको गलत चूक');
+const YES = set('haan haa ha han haanji hanji ji sahi theek thik barobar ho hoy yes yeah yep yup sure ok okay correct right यस येस ओके हां हा हो होय सही ठीक बरोबर जी');
+const NO = set('nahi nahin nai nako galat no nope wrong chuk नो नहीं नही नाही नको गलत चूक');
 
 export function parseYesNo(text: string): 'yes' | 'no' | null {
   const low = tokenize(text).map((t) => t.toLowerCase());

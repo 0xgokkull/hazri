@@ -5,9 +5,9 @@ import { Mic, CheckCheck, Volume2, Send } from "lucide-react";
 import { LANGS, speechLocale, type Lang } from "@/lib/i18n";
 import { speak } from "@/lib/voice";
 import { cn } from "@/lib/utils";
-import { En } from "@/components/gloss";
+import { En, Tx } from "@/components/gloss";
 
-const STEPS: Record<Lang, { title: string; body: string }[]> = {
+const STEPS: Record<Exclude<Lang, "en">, { title: string; body: string }[]> = {
   hi: [
     { title: "बोलो, लिखना नहीं", body: "शाम को बड़ा पीला बटन दबाओ और आज का काम बोलो: साइट, ठेकेदार, घंटे, रोज़ कितना, कितने मिले।" },
     { title: "हाज़री दोहराएगी", body: "हाज़री आपकी बात वापस सुनाएगी। सही हो तो “हाँ” बोलो। गलत हो तो “नहीं” बोलो और सिर्फ़ वो हिस्सा दोबारा बोलो।" },
@@ -30,15 +30,16 @@ const STEPS_EN = [
   { title: "Hazri repeats it back", body: "Hazri reads back what you said. If it's right, say “yes”. If wrong, say “no” and repeat only that part." },
   { title: "Your balance, with you", body: "Tap “Hear my balance” to hear who owes you how much. “Get my record” makes a dated sheet you can use in a complaint." },
 ];
+const CARDS: Record<Lang, { title: string; body: string }[]> = { ...STEPS, en: STEPS_EN };
 const ICONS = [Mic, CheckCheck, Volume2];
-const NEXT: Record<Lang, [string, string]> = { hi: ["आगे", "शुरू करो"], mr: ["पुढे", "सुरू करा"], bho: ["आगे", "शुरू करीं"] };
+const NEXT: Record<Lang, [string, string]> = { hi: ["आगे", "शुरू करो"], mr: ["पुढे", "सुरू करा"], bho: ["आगे", "शुरू करीं"], en: ["Next", "Start"] };
 
 export function Onboarding({ lang, onLang, onDone }: { lang: Lang; onLang: (l: Lang) => void; onDone: () => void }) {
   const [i, setI] = useState(0);
   const [started, setStarted] = useState(false);
-  const step = STEPS[lang][i];
+  const step = CARDS[lang][i];
   const Icon = ICONS[i];
-  const last = i === STEPS[lang].length - 1;
+  const last = i === CARDS[lang].length - 1;
 
   // Speech needs a user gesture first, so cards start speaking after the first tap.
   useEffect(() => {
@@ -71,13 +72,13 @@ export function Onboarding({ lang, onLang, onDone }: { lang: Lang; onLang: (l: L
         <p className="mt-3 max-w-[30ch] text-lg leading-relaxed text-ink-soft">{step.body}</p>
         <En className="mt-2 max-w-[36ch] text-sm">{STEPS_EN[i].body}</En>
         <button onClick={() => (setStarted(true), speak(`${step.title}। ${step.body}`, speechLocale(lang)))} className="mt-4 inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 font-medium">
-          <Volume2 className="size-5" /> सुनो <En>Listen</En>
+          <Volume2 className="size-5" /> <Tx hi="सुनो" en="Listen" />
         </button>
       </div>
 
       <div className="flex items-center gap-4">
         <div className="flex gap-2" aria-hidden>
-          {STEPS[lang].map((_, k) => (
+          {CARDS[lang].map((_, k) => (
             <span key={k} className={cn("h-2 rounded-full transition-all", k === i ? "w-6 bg-ink" : "w-2 bg-rule")} />
           ))}
         </div>
@@ -93,7 +94,9 @@ export function Onboarding({ lang, onLang, onDone }: { lang: Lang; onLang: (l: L
   );
 }
 
+const COACH_EN = "New: a link goes to the contractor on WhatsApp. They tap “Yes, correct” or “No, wrong”, and the answer shows here as a stamp. If they stay silent 7 days, it shows “No reply”. Sending is your choice.";
 const COACH: Record<Lang, string> = {
+  en: COACH_EN,
   hi: "नया: ठेकेदार को WhatsApp पर एक लिंक जाएगा। वो “हाँ, सही है” या “नहीं, गलत है” दबाएँगे। जवाब यहाँ मुहर बनकर दिखेगा। 7 दिन चुप रहे तो “जवाब नहीं” लिखा जाएगा। भेजना आपकी मर्ज़ी है।",
   mr: "नवीन: मुकादमाला WhatsApp वर एक लिंक जाईल. ते “हाँ, सही है” किंवा “नहीं, गलत है” दाबतील. उत्तर इथे शिक्का म्हणून दिसेल. 7 दिवस उत्तर नसेल तर “उत्तर नाही” लिहिलं जाईल. पाठवणं तुमच्या मर्जीवर.",
   bho: "नया: ठेकेदार के WhatsApp पर एगो लिंक जाई। ऊ “हाँ, सही है” भा “नहीं, गलत है” दबइहें। जवाब इहाँ मुहर बन के देखाई। 7 दिन चुप रहलें त “जवाब ना” लिखाई। भेजल राउर मरजी बा।",
@@ -110,12 +113,11 @@ export function Coach({ lang, onDone }: { lang: Lang; onDone: () => void }) {
         <Send className="mt-1 size-5 shrink-0" />
         <p className="leading-relaxed">
           {COACH[lang]}
-          <En className="mt-2 text-xs">New: a link goes to the contractor on WhatsApp. They tap “Yes, correct” or “No, wrong”, and the answer shows here as a stamp. If they stay silent 7 days, it shows “No reply”. Sending is your choice.</En>
+          <En className="mt-2 text-xs">{COACH_EN}</En>
         </p>
       </div>
       <button onClick={onDone} className="mt-3 h-12 w-full rounded-xl bg-ink font-bold text-white">
-        समझ गया
-        <En>Got it</En>
+        <Tx hi="समझ गया" en="Got it" />
       </button>
     </div>
   );

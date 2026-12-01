@@ -6,15 +6,15 @@ import { FileText, HelpCircle, Lock, LockOpen, Send, Volume2, X, Check } from "l
 import AI_Voice, { type OrbState } from "@/components/kokonutui/ai-voice";
 import { Onboarding, Coach } from "@/components/onboarding";
 import { Keypad } from "@/components/keypad";
-import { En } from "@/components/gloss";
-import { LANGS, T, speechLocale, type Lang } from "@/lib/i18n";
+import { En, Tx, setUiLang } from "@/components/gloss";
+import { LANGS, T, detectLang, speechLocale, type Lang } from "@/lib/i18n";
 import { abortListening, canListen, listen, micLevel, primeSpeech, speak, stopListening, type Heard } from "@/lib/voice";
 import { checkMath, missingFields, parseEntry, parseFieldOnly, parseNumberWords, parseYesNo, type Entry } from "@/lib/parse";
 import { balances, canonicalName, daysSince, flag, load, rowStatus, save, seed, shareToken, type Saved } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 const rupee = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const dayLabel = (d: string) => new Intl.DateTimeFormat("hi-IN", { weekday: "short", day: "numeric", month: "short" }).format(new Date(d));
+const dayLabel = (d: string, l: Lang = "hi") => new Intl.DateTimeFormat(l === "en" ? "en-IN" : l === "mr" ? "mr-IN" : "hi-IN", { weekday: "short", day: "numeric", month: "short" }).format(new Date(d));
 const dayEn = (d: string) => new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short" }).format(new Date(d));
 const en = T.en;
 // Chrome reports 0 when it has no score; only a real low score counts as noise.
@@ -44,7 +44,10 @@ export default function HazriApp() {
   const busy = useRef(false);
   const tapAnswer = useRef<((a: "yes" | "no") => void) | null>(null);
   const t = T[lang];
-  const loc = speechLocale(lang);
+  setUiLang(lang);
+  // The voice flow reads the language when it speaks or listens, so switching mid-sentence applies at once.
+  const langRef = useRef<Lang>("hi");
+  const cur = () => T[langRef.current];
 
   // --- boot: stored data, language, tutorial, PIN, contractor replies ---
   useEffect(() => {
@@ -57,7 +60,9 @@ export default function HazriApp() {
     // Mount-time read of browser-only storage; reading during render would break hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntries(all);
-    setLang((flag.get("lang") as Lang) || "hi");
+    const stored = (flag.get("lang") as Lang) || "hi";
+    langRef.current = stored;
+    setLang(stored);
     setTutorial(!flag.get("tutorial"));
     setLocked(!!flag.get("pin"));
     setReady(true);
@@ -81,20 +86,20 @@ export default function HazriApp() {
   };
 
   const say = useCallback(
-    async (text: string, english = "") => {
+    async (text: string, english = "", as: Lang = langRef.current) => {
       setReply(text);
       setReplyEn(english);
       setOrb("speaking");
-      await speak(text, loc);
+      await speak(text, speechLocale(as));
       setOrb("idle");
     },
-    [loc]
+    []
   );
 
   /** Listen once, with live level and spoken error handling. null = nothing usable heard. */
   const capture = useCallback(async (): Promise<Heard | null> => {
     if (!navigator.onLine) {
-      await say(t.offline, en.offline);
+      await say(cur().offline, en.offline);
       return null;
     }
     setHeard("");
@@ -107,7 +112,7 @@ export default function HazriApp() {
       stopLevel = () => clearInterval(id);
     } else micLevel(setLevel).then((s) => (ended ? s() : (stopLevel = s))).catch(() => {});
     try {
-      const h = await listen(loc, setHeard);
+      const h = await listen(speechLocale(langRef.current), setHeard);
       setHeard(h.text);
       setOrb("thinking");
       return h;
@@ -115,14 +120,14 @@ export default function HazriApp() {
       setOrb("idle");
       if (err === "aborted") return null;
       const k = err === "not-allowed" ? "denied" : err === "unsupported" ? "noSupport" : err === "network" ? "offline" : "again";
-      await say(t[k], en[k]);
+      await say(cur()[k], en[k]);
       return null;
     } finally {
       ended = true;
       stopLevel?.();
       setLevel(0);
     }
-  }, [loc, say, t]);
+  }, [say]);
 
   /** Voice yes/no, or a tap on the big buttons, whichever comes first. */
   const askYesNo = useCallback(async (): Promise<"yes" | "no" | null> => {
@@ -142,7 +147,7 @@ export default function HazriApp() {
         if (done || !h) return null;
         const a = parseYesNo(h.text);
         if (a) return a;
-        if (!done) await say(t.again, en.again);
+        if (!done) await say(cur().again, en.again);
       }
       return null;
     })();
@@ -155,7 +160,7 @@ export default function HazriApp() {
     tapAnswer.current = null;
     setAwaiting(false);
     return a;
-  }, [capture, say, t]);
+  }, [capture, say]);
 
   const withDue = (d: Draft): Draft => (d.rate != null && d.paid != null ? { ...d, due: d.rate - d.paid } : d);
 
@@ -167,7 +172,7 @@ export default function HazriApp() {
     }
     if (!canListen()) {
       primeSpeech();
-      await say(t.noSupport, en.noSupport);
+      await say(cur().noSupport, en.noSupport);
       return;
     }
     primeSpeech();
@@ -177,27 +182,36 @@ export default function HazriApp() {
     try {
       const h = await capture();
       if (!h) return;
-      if (tooNoisy(h)) return void (await say(t.noisy, en.noisy));
+      if (tooNoisy(h)) return void (await say(cur().noisy, en.noisy));
+      // Spoken in another language? Ask in that language, then carry on with the same sentence.
+      const spoken = detectLang(h.text);
+      if (spoken && spoken !== langRef.current) {
+        await say(T[spoken].switchAsk, en.switchAsk, spoken);
+        if ((await askYesNo()) === "yes") {
+          chooseLang(spoken);
+          await say(cur().switched, en.switched);
+        }
+      }
       let d: Draft = parseEntry(h.text);
-      if (d.rate == null && d.paid == null && !d.contractor) return void (await say(t.noisy, en.noisy));
+      if (d.rate == null && d.paid == null && !d.contractor) return void (await say(cur().noisy, en.noisy));
       if (d.due == null) d = withDue(d);
       setDraft(d);
 
       // Ask for each missing required field, one short question at a time. Never guess.
       for (const f of missingFields(d)) {
         for (let tries = 0; tries < 2 && d[f] == null; tries++) {
-          await say(t.ask[f], en.ask[f]);
+          await say(cur().ask[f], en.ask[f]);
           const a = await capture();
           if (!a) continue;
           d = withDue({ ...d, ...parseFieldOnly(a.text, f) });
           setDraft(d);
         }
-        if (d[f] == null) return void (await say(t.again, en.again));
+        if (d[f] == null) return void (await say(cur().again, en.again));
       }
 
       // Cross-check: rate − paid must equal what they said is due.
       if (!checkMath(d)) {
-        await say(t.mathOff, en.mathOff);
+        await say(cur().mathOff, en.mathOff);
         const a = await capture();
         // The question was "how much is due", so the answer is the due; paid follows from the rate.
         const due = a ? (parseEntry(a.text).due ?? parseNumberWords(a.text)) : null;
@@ -208,7 +222,7 @@ export default function HazriApp() {
       // Read back; only a spoken or tapped "yes" saves.
       let speakOnly: Partial<Draft> = d;
       for (let round = 0; round < 3; round++) {
-        await say(t.readback(speakOnly), en.readback(speakOnly));
+        await say(cur().readback(speakOnly), en.readback(speakOnly));
         const ans = await askYesNo();
         if (ans === "yes") {
           const prev = load();
@@ -216,11 +230,11 @@ export default function HazriApp() {
           persist([...prev, row]);
           setDraft(null);
           setChanged([]);
-          await say(t.saved, en.saved);
+          await say(cur().saved, en.saved);
           return;
         }
-        if (ans === null) return void (await say(t.again, en.again));
-        await say(t.whichWrong, en.whichWrong);
+        if (ans === null) return void (await say(cur().again, en.again));
+        await say(cur().whichWrong, en.whichWrong);
         const a = await capture();
         if (!a) continue;
         const fix: Partial<Entry> = parseEntry(a.text);
@@ -248,15 +262,15 @@ export default function HazriApp() {
       setDraft((x) => x && null);
       setChanged([]);
     }
-  }, [askYesNo, capture, say, t]);
+  }, [askYesNo, capture, say]);
 
   const recap = async () => {
     primeSpeech();
     const owing = balances(entries).filter((b) => b.owed > 0);
-    if (!entries.length) return say(t.nothing, en.nothing);
-    if (!owing.length) return say(t.clear, en.clear);
+    if (!entries.length) return say(cur().nothing, en.nothing);
+    if (!owing.length) return say(cur().clear, en.clear);
     const days = (b: (typeof owing)[number]) => (b.since ? daysSince(b.since) : 0);
-    await say(owing.map((b) => t.owes(b.contractor, b.owed, days(b))).join(" "), owing.map((b) => en.owes(b.contractor, b.owed, days(b))).join(" "));
+    await say(owing.map((b) => cur().owes(b.contractor, b.owed, days(b))).join(" "), owing.map((b) => en.owes(b.contractor, b.owed, days(b))).join(" "));
   };
 
   const sendToContractor = (e: Saved) => {
@@ -268,10 +282,11 @@ export default function HazriApp() {
     setOpen(next.find((x) => x.id === e.id) ?? null);
   };
 
-  const chooseLang = (l: Lang) => {
+  function chooseLang(l: Lang) {
+    langRef.current = l;
     setLang(l);
     flag.set("lang", l);
-  };
+  }
 
   if (!ready) return null;
   if (locked)
@@ -320,7 +335,7 @@ export default function HazriApp() {
       {/* top bar */}
       <header className="flex items-center justify-between gap-2">
         <span className="font-display text-2xl font-extrabold leading-none tracking-tight">
-          हाज़री<En>= “attendance”</En>
+          {lang === "en" ? "Hazri" : <>हाज़री<En>= “attendance”</En></>}
         </span>
         <div className="flex items-center gap-1">
           <div role="radiogroup" aria-label="भाषा" className="flex rounded-full bg-secondary p-1">
@@ -330,7 +345,7 @@ export default function HazriApp() {
                 role="radio"
                 aria-checked={lang === l.id}
                 onClick={() => chooseLang(l.id)}
-                className={cn("min-h-11 rounded-full px-3 text-sm font-medium", lang === l.id ? "bg-ink text-white" : "text-ink-soft")}
+                className={cn("min-h-11 rounded-full px-2 text-sm font-medium", lang === l.id ? "bg-ink text-white" : "text-ink-soft")}
               >
                 {l.label}
                 <En>{l.en}</En>
@@ -360,15 +375,19 @@ export default function HazriApp() {
         {owing.length > 0 && (
           <p className="mt-1 text-ink-soft">
             {owing.map((b) => b.contractor).join(", ")}
-            {oldest && ` · ${daysSince(oldest)} दिन से`}
-            {oldest && <En>pending for {daysSince(oldest)} days</En>}
+            {oldest && (
+              <>
+                {" · "}
+                {daysSince(oldest)} <Tx hi="दिन से" en="days" />
+              </>
+            )}
           </p>
         )}
       </section>
 
       {/* the mic */}
       <section className={cn("flex flex-col items-center", draft ? "mt-7" : "mt-8")}>
-        <AI_Voice compact={!!draft} state={orb} level={level} label={orb === "listening" ? "रोको" : t.tapToSpeak} onPress={logDay} />
+        <AI_Voice compact={!!draft} state={orb} level={level} label={orb === "listening" ? (lang === "en" ? "Stop" : "रोको") : t.tapToSpeak} onPress={logDay} />
         <div className={cn("w-full text-center", !draft && "min-h-24")} aria-live="polite">
           {orb === "idle" && !reply && !draft && (
             <>
@@ -395,10 +414,10 @@ export default function HazriApp() {
       </section>
 
       {/* draft read-back card with tap fallback for noisy sites */}
-      {draft && (
+      {(draft || awaiting) && (
         <section className="mt-2 rounded-2xl border-2 border-ink bg-card p-4">
-          <DraftGrid d={draft} changed={changed} />
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          {draft && <DraftGrid d={draft} changed={changed} />}
+          <div className={cn("grid grid-cols-2 gap-3", draft && "mt-4")}>
             <button onClick={() => tapAnswer.current?.("yes")} disabled={!awaiting} className="flex h-16 disabled:opacity-40 items-center justify-center gap-2 rounded-xl bg-paid text-lg font-bold text-white">
               <Check className="size-6" />
               <span>
@@ -435,12 +454,14 @@ export default function HazriApp() {
                 <li key={e.id}>
                   <button onClick={() => (setOpen(e), !flag.get("coach.send") && setCoach(true))} className="flex min-h-16 w-full items-center gap-3 py-2 text-left">
                     <span className="w-20 shrink-0 text-sm text-ink-soft">
-                      {dayLabel(e.date)}
+                      {dayLabel(e.date, lang)}
                       <En>{dayEn(e.date)}</En>
                     </span>
                     <span className="min-w-0 flex-1 truncate">
-                      {e.contractor} <span className="text-ink-soft">· {e.hours ?? "–"} घं</span>
-                      <En>{e.hours ?? "–"} hrs worked</En>
+                      {e.contractor}{" "}
+                      <span className="text-ink-soft">
+                        · {e.hours ?? "–"} <Tx hi="घं" en="hrs" />
+                      </span>
                     </span>
                     <span className="text-right tabular-nums">
                       <span className="block font-bold text-paid">{rupee(e.paid ?? 0)}</span>
@@ -482,7 +503,7 @@ export default function HazriApp() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-display text-xl font-bold">
-                  {dayLabel(open.date)}
+                  {dayLabel(open.date, lang)}
                   <En className="text-xs">{dayEn(open.date)}</En>
                 </p>
               </div>
@@ -538,8 +559,7 @@ function DraftGrid({ d, changed }: { d: Partial<Entry>; changed: string[] }) {
         {cells.map(([label, gloss, v, k]) => (
           <div key={k} className={cn("rounded-xl bg-secondary px-1 py-2", changed.includes(k) && "ring-2 ring-hat")}>
             <p className="text-xs text-ink-soft">
-              {label}
-              <En className="text-[10px]">{gloss}</En>
+              <Tx hi={label} en={gloss} />
             </p>
             <p className={cn("font-display text-xl font-extrabold tabular-nums", k === "due" && (d.due ?? 0) > 0 && "text-owed", v === "?" && "text-ink-soft")}>{v}</p>
           </div>

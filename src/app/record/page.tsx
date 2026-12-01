@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, Printer } from "lucide-react";
 import { balances, flag, load, rowStatus, type Saved } from "@/lib/store";
 import { Keypad } from "@/components/keypad";
-import { En } from "@/components/gloss";
+import { En, setUiLang } from "@/components/gloss";
 
 const rupee = (n: number | null) => `₹${(n ?? 0).toLocaleString("en-IN")}`;
 const STATUS = { confirmed: "ठेकेदार ने पक्का किया", disputed: "ठेकेदार ने मना किया", noReply: "7 दिन से जवाब नहीं", waiting: "भेजा, जवाब बाकी" } as const;
@@ -21,6 +21,7 @@ export default function RecordPage() {
     setRows(load().sort((a, b) => a.date.localeCompare(b.date)));
     setLocked(!!flag.get("pin") && !sessionStorage.getItem("hazri.open"));
   }, []);
+  setUiLang("hi"); // a Hindi document: keep its English notes even if the app is in English
   if (!rows) return null;
   if (locked) return <Keypad title="PIN" en="Enter your PIN" onDone={(p) => p === flag.get("pin")} onUnlock={() => (sessionStorage.setItem("hazri.open", "1"), setLocked(false))} />;
   const owed = balances(rows).filter((b) => b.owed > 0);

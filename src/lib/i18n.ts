@@ -2,12 +2,13 @@
 // Bhojpuri has no browser speech locale, so it listens and speaks through hi-IN with Bhojpuri wording.
 import type { Field } from "./parse";
 
-export type Lang = "hi" | "mr" | "bho";
+export type Lang = "hi" | "mr" | "bho" | "en";
 
 export const LANGS: { id: Lang; label: string; en: string; speech: string }[] = [
   { id: "hi", label: "हिंदी", en: "Hindi", speech: "hi-IN" },
   { id: "mr", label: "मराठी", en: "Marathi", speech: "mr-IN" },
   { id: "bho", label: "भोजपुरी", en: "Bhojpuri", speech: "hi-IN" },
+  { id: "en", label: "English", en: "English", speech: "en-IN" },
 ];
 
 export const speechLocale = (l: Lang) => LANGS.find((x) => x.id === l)!.speech;
@@ -54,6 +55,8 @@ export const T = {
     noSupport: "इस ब्राउज़र में आवाज़ नहीं चलती। Chrome में खोलिए।",
     offline: "नेट नहीं है। नेट आने पर बोलिए, पुराना हिसाब यहीं सुरक्षित है।",
     denied: "माइक की इजाज़त दीजिए, तभी आवाज़ सुन पाऊँगा।",
+    switchAsk: "आप हिंदी में बोल रहे हैं। हिंदी में बदल दूँ?",
+    switched: "ठीक है, अब हिंदी में।",
   },
   mr: {
     tapToSpeak: "बटण दाबा आणि बोला",
@@ -83,6 +86,8 @@ export const T = {
     noSupport: "या ब्राउझरमध्ये आवाज चालत नाही. Chrome मध्ये उघडा.",
     offline: "नेट नाही. नेट आल्यावर बोला, जुना हिशोब इथेच सुरक्षित आहे.",
     denied: "माइकची परवानगी द्या, तरच आवाज ऐकू येईल.",
+    switchAsk: "तुम्ही मराठीत बोलताय. मराठी करू का?",
+    switched: "ठीक आहे, आता मराठीत.",
   },
   bho: {
     tapToSpeak: "बटन दबाईं आ बोलीं",
@@ -112,8 +117,10 @@ export const T = {
     noSupport: "एह ब्राउज़र में आवाज ना चली। Chrome में खोलीं।",
     offline: "नेट नइखे। नेट आवे पर बोलीं, पुरान हिसाब इहें सुरक्षित बा।",
     denied: "माइक के इजाजत दीं, तबे आवाज सुन पाइब।",
+    switchAsk: "रउआ भोजपुरी में बोलत बानी। भोजपुरी कर दीं?",
+    switched: "ठीक बा, अब भोजपुरी में।",
   },
-  // English meanings, shown small under the real labels for judges (see components/gloss.tsx). Not a user language.
+  // English: a full language, and also the small meanings shown under the other languages for judges.
   en: {
     tapToSpeak: "Tap the button and speak",
     listening: "Listening…",
@@ -142,5 +149,22 @@ export const T = {
     noSupport: "Voice input doesn't work in this browser (Brave and some others block it). Open this link in Google Chrome.",
     offline: "Can't reach the speech service. Check the internet and try again; your old records are safe here.",
     denied: "Please allow the microphone so I can hear you.",
+    switchAsk: "You're speaking English. Switch to English?",
+    switched: "Okay, English from now on.",
   },
-} satisfies Record<Lang | "en", unknown>;
+} satisfies Record<Lang, unknown>;
+
+// Words that point to one language. Shared words (आज, ठेकेदार, रोज, site) are left out on purpose.
+const MARKERS: Record<Lang, string[]> = {
+  hi: "घंटे मिले मिला मिली नहीं हाँ हां है था किया दिए दिया ghante mile mila mili nahin haan hai tha kiya diye diya".split(" "),
+  mr: "तास मिळाले मिळाला मिळाली मुकादम आहे केलं केला होय नाही शंभर काल दीड अडीच पावणे आणि मध्ये taas tas milale milala mukadam aahe ahe kela hoy shambhar ani".split(" "),
+  bho: "घंटा मिलल कइलीं कइनी कइले बा बानी केतना हँ ghanta milal kaile kailin kaini ba bani ketna".split(" "),
+  en: "today yesterday hours hour paid got received rupees per day daily due balance pending worked yes correct wrong hundred thousand the my टुडे आवर्स आवर पेड डे यस करेक्ट".split(" "),
+};
+
+/** Which language this sentence is in, or null when it isn't clear. Needs 2+ marker words and a clear winner. */
+export function detectLang(text: string): Lang | null {
+  const words = text.toLowerCase().split(/[^\p{L}\p{M}]+/u).filter(Boolean);
+  const score = (Object.keys(MARKERS) as Lang[]).map((l) => [l, words.filter((w) => MARKERS[l].includes(w)).length] as const).sort((a, b) => b[1] - a[1]);
+  return score[0][1] >= 2 && score[0][1] > score[1][1] ? score[0][0] : null;
+}
