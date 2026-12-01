@@ -8,6 +8,8 @@ test('detects the spoken language', () => {
   assert.equal(detectLang('Aaj Wakad site, Sharma thekedar, 9 ghante, 700 roz, 200 mile'), 'hi');
   assert.equal(detectLang('आज वाकड साइट, पाटील मुकादम, 8 तास, 700 रोज, 200 मिळाले'), 'mr');
   assert.equal(detectLang('आज वाकड साइट, शर्मा ठेकेदार, 9 घंटा, 700 रोज, 200 मिलल'), 'bho');
+  // English heard by the Hindi listener comes out in Devanagari.
+  assert.equal(detectLang('सम पैड में रस 200 फॉर वर्किंग 3 हॉर्स'), 'en');
   // Too little to tell: no switch.
   assert.equal(detectLang('Sharma 700'), null);
   assert.equal(detectLang('हाँ'), null);

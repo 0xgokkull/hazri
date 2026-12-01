@@ -38,6 +38,7 @@ export const T = {
     whichWrong: "कौन सा गलत है? जैसे बोलो: “मिले 300”",
     ask: { contractor: "ठेकेदार का नाम क्या है?", rate: "रोज़ का कितना तय था?", paid: "कितने रुपये मिले?", site: "कौन सी साइट?", hours: "कितने घंटे?" } as Record<Field, string>,
     noisy: "शोर ज़्यादा है, दोबारा बोलिए।",
+    notUnderstood: "समझ नहीं आया। ऐसे बोलिए: शर्मा ठेकेदार, 9 घंटे, 700 रोज़, 200 मिले।",
     again: "दोबारा बोलिए।",
     mathOff: "हिसाब नहीं मिल रहा। बाकी कितना है, दोबारा बोलिए।",
     owes: (c: string, amt: number, days: number) => `${c} ठेकेदार के ${amt} रुपये बाकी हैं, ${days} दिन से।`,
@@ -69,6 +70,7 @@ export const T = {
     whichWrong: "काय चुकलं? असं बोला: “मिळाले 300”",
     ask: { contractor: "मुकादमाचं नाव काय?", rate: "रोजचा किती ठरला होता?", paid: "किती रुपये मिळाले?", site: "कोणती साइट?", hours: "किती तास?" } as Record<Field, string>,
     noisy: "आवाज जास्त आहे, पुन्हा बोला.",
+    notUnderstood: "समजलं नाही. असं बोला: पाटील मुकादम, 8 तास, 700 रोज, 200 मिळाले.",
     again: "पुन्हा बोला.",
     mathOff: "हिशोब जुळत नाही. बाकी किती आहे, पुन्हा बोला.",
     owes: (c: string, amt: number, days: number) => `${c} यांच्याकडे ${amt} रुपये बाकी आहेत, ${days} दिवसांपासून.`,
@@ -100,6 +102,7 @@ export const T = {
     whichWrong: "का गलत बा? अइसे बोलीं: “मिलल 300”",
     ask: { contractor: "ठेकेदार के नाम का ह?", rate: "रोज के केतना तय रहे?", paid: "केतना रुपया मिलल?", site: "कवन साइट?", hours: "केतना घंटा?" } as Record<Field, string>,
     noisy: "हल्ला ढेर बा, फेर से बोलीं।",
+    notUnderstood: "बुझाइल ना। अइसे बोलीं: शर्मा ठेकेदार, 9 घंटा, 700 रोज, 200 मिलल।",
     again: "फेर से बोलीं।",
     mathOff: "हिसाब ना मिलत बा। बाकी केतना बा, फेर से बोलीं।",
     owes: (c: string, amt: number, days: number) => `${c} ठेकेदार पर ${amt} रुपया बाकी बा, ${days} दिन से।`,
@@ -132,6 +135,7 @@ export const T = {
     whichWrong: "What is wrong? Say e.g. “paid 300”",
     ask: { contractor: "What is the contractor's name?", rate: "What was the daily rate?", paid: "How much were you paid?", site: "Which site?", hours: "How many hours?" } as Record<Field, string>,
     noisy: "Too noisy, please say it again.",
+    notUnderstood: "I didn't get that. Say it like: Sharma contractor, 9 hours, 700 a day, got 200.",
     again: "Please say it again.",
     mathOff: "The numbers don't add up. How much is due? Say it again.",
     owes: (c: string, amt: number, days: number) => `${c} owes you ₹${amt}, for ${days} days.`,
@@ -159,7 +163,7 @@ const MARKERS: Record<Lang, string[]> = {
   hi: "घंटे मिले मिला मिली नहीं हाँ हां है था किया दिए दिया ghante mile mila mili nahin haan hai tha kiya diye diya".split(" "),
   mr: "तास मिळाले मिळाला मिळाली मुकादम आहे केलं केला होय नाही शंभर काल दीड अडीच पावणे आणि मध्ये taas tas milale milala mukadam aahe ahe kela hoy shambhar ani".split(" "),
   bho: "घंटा मिलल कइलीं कइनी कइले बा बानी केतना हँ ghanta milal kaile kailin kaini ba bani ketna".split(" "),
-  en: "today yesterday hours hour paid got received rupees per day daily due balance pending worked yes correct wrong hundred thousand the my टुडे आवर्स आवर पेड डे यस करेक्ट".split(" "),
+  en: "today yesterday hours hour paid got received rupees per day daily due balance pending worked working for yes correct wrong hundred thousand the my me टुडे येस्टरडे आवर्स ऑवर्स हॉर्स हावर्स आवर ऑवर पेड पैड गॉट डे यस येस करेक्ट फॉर वर्किंग वर्क्ड माय मी रुपीज बैलेंस ड्यू कॉन्ट्रैक्टर कॉन्ट्रेक्टर कांट्रेक्टर हंड्रेड थाउजेंड".split(" "),
 };
 
 /** Which language this sentence is in, or null when it isn't clear. Needs 2+ marker words and a clear winner. */

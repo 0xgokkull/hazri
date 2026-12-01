@@ -154,6 +154,16 @@ said = await spoken();
 check("asks in Marathi when Marathi is spoken; 'no' keeps English", said.includes("तुम्ही मराठीत बोलताय. मराठी करू का?") && said.some((s) => s.startsWith("पाटील, 8 hours")), said.join(" | "));
 await page.getByRole("radio", { name: "हिंदी" }).click();
 
+// 8c. English heard by the Hindi listener comes out in Devanagari (real case from a laptop test)
+await spoken();
+await q({ text: "सम पैड में रस 200 फॉर वर्किंग 3 हॉर्स", confidence: 0.3 }, { text: "यस" }, { text: "Sharma" }, { text: "700" }, { text: "yes" });
+await page.getByRole("button", { name: "बटन दबाओ और बोलो" }).click();
+await waitSpoken(/^Saved\.$/);
+said = await spoken();
+check("garbled English in Hindi mode: offers English, not 'too noisy'", said.filter(Boolean)[0] === "You're speaking English. Switch to English?" && !said.some((s) => /शोर|noisy/i.test(s)), said.join(" | "));
+check("then completes the entry in English", said.some((s) => s.startsWith("Sharma, 3 hours, 700 rupees a day, 200 paid, 500 due")), said.join(" | "));
+await page.getByRole("radio", { name: "हिंदी" }).click();
+
 // 9. Contractor confirmation round trip with first-time coach
 await page.locator("ul.ledger li button").first().click();
 await page.getByText("समझ गया").waitFor();

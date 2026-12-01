@@ -146,3 +146,9 @@ test('English sentences', () => {
   assert.equal(parseYesNo('no, wrong'), 'no');
   assert.equal(parseYesNo('यस'), 'yes');
 });
+
+test('English written in Devanagari by the Hindi listener', () => {
+  const e = p('सम पैड में रस 200 फॉर वर्किंग 3 हॉर्स');
+  assert.equal(e.paid, 200);
+  assert.equal(e.hours, 3);
+});

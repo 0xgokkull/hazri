@@ -38,21 +38,22 @@ const MOD = table(`
   -0.25 paune pone paun pavne pawne paavne पौने पावणे पावने`);
 
 const KW: Record<NumField, Set<string>> = {
-  hours: set('ghante ghanta ghantey ghante ghanto hours hour hrs hr taas tas घंटे घंटा घण्टे घंटों तास'),
-  rate: set('roz rozana roj roja rojana daily day rate wage dihadi dihari hajri haziri majuri mazdoori pagar रोज रोजाना हाजरी दिहाडी मजदूरी पगार'),
-  paid: set('mile mila mili milal milala milale milali diye diya diye paid got received मिले मिला मिली मिळाले मिळाला मिळाली मिलल दिए दिये दिया'),
-  due: set('baaki baki baqi bacha bache udhaar udhar rahile due balance pending remaining बाकी बचा बचे उधार राहिले'),
+  hours: set('ghante ghanta ghantey ghante ghanto hours hour hrs hr taas tas आवर्स ऑवर्स हॉर्स हावर्स आवर ऑवर घंटे घंटा घण्टे घंटों तास'),
+  rate: set('roz rozana roj roja rojana daily day rate wage डे डेली dihadi dihari hajri haziri majuri mazdoori pagar रोज रोजाना हाजरी दिहाडी मजदूरी पगार'),
+  paid: set('mile mila mili milal milala milale milali diye diya diye paid got received पेड पैड गॉट मिले मिला मिली मिळाले मिळाला मिळाली मिलल दिए दिये दिया'),
+  due: set('baaki baki baqi bacha bache udhaar udhar rahile due balance pending remaining ड्यू बैलेंस बाकी बचा बचे उधार राहिले'),
 };
-const CONTRACTOR_KW = set('thekedar thekedaar thekadar thekedaar contractor mukadam mukaddam maistry mistry mestri ठेकेदार मुकादम मिस्त्री');
+const CONTRACTOR_KW = set('thekedar thekedaar thekadar thekedaar contractor कॉन्ट्रैक्टर कॉन्ट्रेक्टर कांट्रेक्टर mukadam mukaddam maistry mistry mestri ठेकेदार मुकादम मिस्त्री');
 const SITE_KW = set('site sait saait साइट साईट');
 const LOC = set('pe par pa la me mein पे पर ला में मध्ये');
 const WORK = set('kaam kam work worked काम');
-const DATE_OFFSET = table(`0 aaj aj today आज, 1 kal kel yesterday कल काल, 2 parso parson परसों परवा`);
+const DATE_OFFSET = table(`0 aaj aj today टुडे आज, 1 kal kel yesterday येस्टरडे कल काल, 2 parso parson परसों परवा`);
 const HONORIFIC = set('ji jee sahab saheb sahib bhai bhau seth sir जी साहब साहेब भाई भाऊ सेठ');
 const NEG = set('nahi nahin nai nahi nako नहीं नही नाही नको');
 const STOP = set(`kaam kam kiya kiye kia kela kel kelam keli kele kaile kailen kaini kailin ke ka ki ko ne se saath saathe sath pe par la me mein
   aur ani and hai tha the main mai mi maine mera maza mere hum humne wala wale vala rupaye rupaya rupay rupees rupee rs paisa
-  paise aaj aj kal parso parson with at on today yesterday i my worked work for a an the of to was is it
+  paise aaj aj kal parso parson with at on today yesterday i my worked work for a an the of to was is it some
+  रस रुपीज फॉर वर्किंग वर्क्ड मी माय सम आई टुडे येस्टरडे
   काम किया किये केले केला केली केलं केल कइलीं कइनी कइले के का की को ने से साथ पे पर ला में और आणि है था मैं मी मैंने रुपये रुपए रुपया पैसा पैसे आज कल काल परसों`);
 
 function normalize(s: string): string {

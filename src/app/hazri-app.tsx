@@ -182,18 +182,28 @@ export default function HazriApp() {
     try {
       const h = await capture();
       if (!h) return;
-      if (tooNoisy(h)) return void (await say(cur().noisy, en.noisy));
-      // Spoken in another language? Ask in that language, then carry on with the same sentence.
+      // Spoken in another language? Ask in that language first: the wrong-language listener also gives low scores.
       const spoken = detectLang(h.text);
+      let switched = false;
       if (spoken && spoken !== langRef.current) {
         await say(T[spoken].switchAsk, en.switchAsk, spoken);
         if ((await askYesNo()) === "yes") {
           chooseLang(spoken);
+          switched = true;
           await say(cur().switched, en.switched);
         }
       }
+      if (!switched && tooNoisy(h)) return void (await say(cur().noisy, en.noisy));
+      const nothing = (x: Draft) => x.rate == null && x.paid == null && !x.contractor;
       let d: Draft = parseEntry(h.text);
-      if (d.rate == null && d.paid == null && !d.contractor) return void (await say(cur().noisy, en.noisy));
+      if (nothing(d) && switched) {
+        // The old listener garbled it; hear it once more in the new language.
+        await say(cur().again, en.again);
+        const h2 = await capture();
+        if (!h2) return;
+        d = parseEntry(h2.text);
+      }
+      if (nothing(d)) return void (await say(cur().notUnderstood, en.notUnderstood));
       if (d.due == null) d = withDue(d);
       setDraft(d);
 
