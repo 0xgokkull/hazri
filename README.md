@@ -1,5 +1,7 @@
 # Hazri — voice wage passbook
 
+**Live:** https://hazri-passbook.vercel.app (open in Chrome on Android or desktop)
+
 A daily-wage worker speaks their day ("Aaj Wakad site, Sharma thekedar, 9 ghante, 700 roz, 200 mile").
 Hazri reads it back in their language, saves it only after a spoken or tapped "haan", and keeps a
 running "you are owed" balance. Hindi, Marathi, Bhojpuri. No typing anywhere.
@@ -39,7 +41,7 @@ Every Hindi/Marathi/Bhojpuri label and spoken reply shows a small grey English m
 
 ## Limits (honest)
 
-- Contractor replies are stored in `.data/confirm.json` on the server. That's fine for one demo server; use Postgres before deploying to serverless.
+- Contractor replies are stored in a JSON file on the server (`/tmp` on Vercel, which resets on cold starts). Fine for a demo; use Vercel Blob or Postgres before real workers rely on it.
 - Speech recognition needs a network connection in Chrome. Offline, the passbook, recap and record still work, but new entries wait for the network.
 - Bhojpuri has no browser speech locale, so it listens and speaks through hi-IN with Bhojpuri wording.
 - The mic visual is adapted from kokonutui's AI Voice (21st.dev, MIT).

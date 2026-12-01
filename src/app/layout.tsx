@@ -7,8 +7,8 @@ const mukta = Mukta({ variable: "--font-body", subsets: ["latin", "devanagari"],
 
 const description =
   "A voice wage passbook for India's daily-wage workers. Speak your day in Hindi, Marathi or Bhojpuri; Hazri reads it back, tracks what each contractor owes, and makes a dated record.";
-// Vercel sets this automatically; locally the relative URLs resolve against localhost.
-const site = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000";
+// Link previews need absolute URLs; VERCEL is set automatically on Vercel builds.
+const site = process.env.VERCEL ? "https://hazri-passbook.vercel.app" : "http://localhost:3000";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
