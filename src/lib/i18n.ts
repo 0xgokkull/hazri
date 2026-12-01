@@ -139,8 +139,8 @@ export const T = {
     disputed: "Disputed",
     noReply: "No reply",
     waiting: "Sent",
-    noSupport: "Voice doesn't work in this browser. Open in Chrome.",
-    offline: "No internet. Speak when it's back; your old records are safe here.",
+    noSupport: "Voice input doesn't work in this browser (Brave and some others block it). Open this link in Google Chrome.",
+    offline: "Can't reach the speech service. Check the internet and try again; your old records are safe here.",
     denied: "Please allow the microphone so I can hear you.",
   },
 } satisfies Record<Lang | "en", unknown>;

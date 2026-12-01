@@ -20,7 +20,8 @@ const Ctor = () =>
     : ((window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec }).SpeechRecognition ??
       (window as unknown as { webkitSpeechRecognition?: new () => Rec }).webkitSpeechRecognition);
 
-export const canListen = () => !!Ctor();
+// Brave ships the API but blocks Google's speech service, so it always fails with "network".
+export const canListen = () => !!Ctor() && !(typeof navigator !== "undefined" && "brave" in navigator);
 
 export type Heard = { text: string; confidence: number; alternatives: string[] };
 export type ListenError = "no-speech" | "not-allowed" | "network" | "aborted" | "unsupported" | "other";
@@ -47,7 +48,7 @@ export function listen(lang: string, onInterim?: (t: string) => void): Promise<H
       else onInterim?.(Array.from(e.results).map((x) => x[0].transcript).join(" "));
     };
     r.onerror = (e) => {
-      const map: Record<string, ListenError> = { "no-speech": "no-speech", "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", network: "network", aborted: "aborted" };
+      const map: Record<string, ListenError> = { "no-speech": "no-speech", "not-allowed": "not-allowed", "service-not-allowed": "not-allowed", "audio-capture": "not-allowed", "language-not-supported": "unsupported", network: "network", aborted: "aborted" };
       reject(map[e.error] ?? "other");
     };
     r.onend = () => {

@@ -114,7 +114,7 @@ export default function HazriApp() {
     } catch (err) {
       setOrb("idle");
       if (err === "aborted") return null;
-      const k = err === "not-allowed" ? "denied" : err === "unsupported" ? "noSupport" : "again";
+      const k = err === "not-allowed" ? "denied" : err === "unsupported" ? "noSupport" : err === "network" ? "offline" : "again";
       await say(t[k], en[k]);
       return null;
     } finally {
@@ -166,7 +166,8 @@ export default function HazriApp() {
       return;
     }
     if (!canListen()) {
-      setReply(t.noSupport);
+      primeSpeech();
+      await say(t.noSupport, en.noSupport);
       return;
     }
     primeSpeech();
