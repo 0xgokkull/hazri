@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hazri — pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#EEF3EF; --ink:#12263A; --soft:#4A5D6E; --hat:#F5B800; --hatd:#C99600; --owed:#B4302A; --paid:#1D7A4C; --rule:#C9D6CE; --card:#F8FAF8; }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Mukta, system-ui, sans-serif; color: var(--ink); background: #ccc; }
+  .s { width: 1280px; height: 720px; background: var(--paper); padding: 64px 80px; position: relative; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; }
+  .s:last-child { page-break-after: auto; }
+  h1, h2, h3, .big { font-family: "Baloo 2", sans-serif; line-height: 1.05; }
+  h2 { font-size: 52px; font-weight: 800; max-width: 30ch; }
+  h3 { font-size: 26px; font-weight: 700; }
+  p, li { font-size: 22px; line-height: 1.45; }
+  .lede { font-size: 26px; color: var(--soft); margin-top: 14px; max-width: 46ch; }
+  .n { position: absolute; right: 80px; bottom: 36px; font-size: 16px; color: var(--soft); }
+  .n b { color: var(--ink); }
+  .grid { display: grid; gap: 28px; margin-top: 40px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card { background: var(--card); border: 2px solid var(--rule); border-radius: 18px; padding: 24px 26px; }
+  .card p, .card li { font-size: 19px; }
+  .card h3 { margin-bottom: 8px; }
+  .stat { font-family: "Baloo 2"; font-size: 64px; font-weight: 800; line-height: 1; }
+  .owed { color: var(--owed); } .paid { color: var(--paid); }
+  .src { font-size: 14px; color: var(--soft); margin-top: 8px; line-height: 1.35; }
+  ul { padding-left: 1.1em; } li + li { margin-top: 6px; }
+  .say { font-family: "Baloo 2"; font-size: 24px; font-weight: 700; background: var(--card); border-left: 8px solid var(--hat); border-radius: 0 14px 14px 0; padding: 14px 22px; margin-top: 10px; }
+  .say small { display: block; font-family: Mukta; font-weight: 400; font-size: 17px; color: var(--soft); font-style: italic; }
+  .mic { width: 230px; height: 230px; border-radius: 50%; background: var(--hat); box-shadow: inset 0 -16px 0 var(--hatd); display: grid; place-items: center; flex: none; }
+  table { width: 100%; border-collapse: collapse; margin-top: 30px; }
+  th, td { text-align: left; vertical-align: top; padding: 11px 14px; font-size: 18px; line-height: 1.35; border-bottom: 1.5px solid var(--rule); }
+  th { font-family: "Baloo 2"; font-size: 19px; border-bottom: 3px solid var(--ink); }
+  .shot { height: 590px; border-radius: 22px; border: 3px solid var(--ink); }
+  .step { display: flex; gap: 18px; align-items: flex-start; }
+  .step i { font-style: normal; font-family: "Baloo 2"; font-weight: 800; font-size: 22px; width: 42px; height: 42px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; flex: none; }
+  .tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 3px 12px; border-radius: 99px; background: var(--hat); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="s" style="flex-direction:row;align-items:center;gap:72px">
+  <div class="mic">
+    <svg width="104" height="104" viewBox="0 0 24 24" fill="none" stroke="#12263A" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+  </div>
+  <div>
+    <h1 style="font-size:132px;font-weight:800">Hazri</h1>
+    <p style="font-size:36px;font-family:'Baloo 2';font-weight:700;margin-top:6px">A voice wage passbook for India's daily-wage workers.</p>
+    <p class="lede">Speak your day in Hindi, Marathi or Bhojpuri. Hazri reads it back, keeps the record, and tells you what every contractor still owes you.</p>
+    <p style="margin-top:28px;font-size:19px">Live prototype: <b>hazri-passbook.vercel.app</b> &nbsp;·&nbsp; Code: <b>github.com/0xgokkull/hazri</b></p>
+    <p style="font-size:17px;color:var(--soft)">Theme: Livelihoods and small business &nbsp;·&nbsp; Build for Bharat, Round 2</p>
+  </div>
+</section>
+
+<!-- 2. Problem -->
+<section class="s">
+  <h2>The contractor's notebook is the only record of a worker's wages.</h2>
+  <p class="lede">When wages are held back or cut, a daily-wage worker cannot prove how many days he worked, at what rate, or what he was already paid. The person who owes the money keeps the account.</p>
+  <div class="grid g3">
+    <div class="card"><div class="stat owed">~80%</div><p>of informal and migrant workers have no written contract.</p><p class="src">Sapkal &amp; Sundar, 2017</p></div>
+    <div class="card"><div class="stat owed">68%</div><p>of 300 surveyed migrant workers had a major dispute in one year, mostly over wages.</p><p class="src">Aajeevika Bureau survey (small and dated; not a national figure)</p></div>
+    <div class="card"><div class="stat">₹2.1 cr</div><p>recovered by the Labourline helpline on about ₹8 crore of wage disputes, up to June 2022.</p><p class="src">Scroll, reporting Labourline data</p></div>
+  </div>
+  <div class="n"><b>Problem</b> · 2</div>
+</section>
+
+<!-- 3. Solution -->
+<section class="s">
+  <h2>Hazri gives the worker his own record, built by speaking.</h2>
+  <div class="grid g2" style="gap:44px;align-items:start">
+    <div>
+      <div class="step"><i>1</i><div><p><b>He taps one big button and speaks his day.</b></p><div class="say">“Aaj Wakad site, Sharma thekedar, 9 ghante, 700 roz, 200 mile.”<small>“Today Wakad site, Sharma contractor, 9 hours, 700 a day, got 200.”</small></div></div></div>
+      <div class="step" style="margin-top:22px"><i>2</i><div><p><b>Hazri reads it back and saves only on “haan”.</b></p><div class="say">“9 घंटे, 700 रुपये रोज़, 200 मिले, 500 बाकी। सही है?”<small>“9 hours, 700 a day, 200 paid, 500 due. Correct?”</small></div></div></div>
+    </div>
+    <div>
+      <div class="step"><i>3</i><p><b>One button speaks his balance:</b> “Sharma thekedar ke ₹3,500 baaki hain, 11 din se.” (Sharma owes you ₹3,500, for 11 days.)</p></div>
+      <div class="step" style="margin-top:20px"><i>4</i><p><b>If he chooses,</b> the contractor gets a WhatsApp link with two buttons: correct or wrong. The entry is stamped confirmed, disputed, or no reply after 7 days.</p></div>
+      <div class="step" style="margin-top:20px"><i>5</i><p><b>He prints a dated record</b> to support a Labourline or labour-office complaint. It says clearly that it is not a legal document.</p></div>
+    </div>
+  </div>
+  <div class="n"><b>Solution</b> · 3</div>
+</section>
+
+<!-- 4. Why voice -->
+<section class="s">
+  <h2>Without voice, this worker cannot use any app at all.</h2>
+  <div class="grid g2" style="gap:44px">
+    <ul>
+      <li><b>He doesn't type.</b> Dusty hands, a basic Android phone, and no habit of typing Devanagari or Marathi.</li>
+      <li><b>Many can't read.</b> In ActionAid's survey of 2,500 migrants in Patna, 28% were non-literate.</li>
+      <li><b>He already speaks to his phone.</b> 87% had a mobile phone and 98% of social-media users used WhatsApp, where voice notes are normal.</li>
+      <li><b>The site is loud.</b> So Hazri never saves a number it is unsure of. It asks again: “Shor zyada hai, dobara boliye.” (Too noisy, say it again.)</li>
+    </ul>
+    <div class="card">
+      <h3>Voice in, voice out</h3>
+      <p>There is no text box anywhere. Every question, read-back, correction and balance is spoken in the worker's language. The screen is only a backup for a tap on Yes or No when the site is too noisy.</p>
+      <p style="margin-top:12px">A missing field gets one short question: “Kitne rupaye mile?” (How much were you paid?) A wrong field is re-said alone: “mile 300” changes just the payment.</p>
+    </div>
+  </div>
+  <div class="n"><b>Why voice-first</b> · 4</div>
+</section>
+
+<!-- 5. Built and working -->
+<section class="s" style="flex-direction:row;gap:56px;align-items:center">
+  <img class="shot" src="screenshots/04-readback-after-correction.png" alt="Read-back screen after a correction">
+  <div>
+    <h2 style="font-size:44px">Working today, end to end</h2>
+    <ul style="margin-top:18px">
+      <li>Voice entry with spoken read-back, “haan / nahi” confirmation and single-field correction</li>
+      <li>Hindi, Marathi and Bhojpuri, on screen and in speech</li>
+      <li>Number words: dedh sau (150), paune do sau (175), saade saat sau (750), Marathi pavne / savva / sade</li>
+      <li>Math check: rate minus paid must equal what is due, or it asks again</li>
+      <li>Spoken balance, contractor WhatsApp confirm, printable dated record, 4-digit PIN</li>
+      <li>First-run spoken tutorial; hidden /test page with 10 stress samples</li>
+    </ul>
+    <p class="src" style="font-size:16px">22 unit tests and 30 browser checks pass. /test scores 100% on amount, hours and contractor for the 10 scripted samples; not yet tested with real site audio.</p>
+  </div>
+  <div class="n"><b>Prototype</b> · 5</div>
+</section>
+
+<!-- 6. Who + market -->
+<section class="s">
+  <h2>Who it is for, and how many of them there are</h2>
+  <p class="lede">Construction and daily-wage workers who gather at labour nakas and building sites, often migrants from Bihar, UP, Odisha and rural Maharashtra, paid daily or weekly in cash.</p>
+  <div class="grid g3">
+    <div class="card"><div class="stat">31 cr+</div><h3>Broad market</h3><p>Unorganised workers registered on the e-Shram portal (31.38 crore as of 27 Nov 2025). Most are paid informally.</p><p class="src">Ministry of Labour, PIB release, Dec 2025</p></div>
+    <div class="card"><div class="stat">5.7 cr</div><h3>Core market</h3><p>Construction workers registered with state Building and Other Construction Workers welfare boards (about 5.73 crore, Jan 2025).</p><p class="src">Ministry of Labour, PIB release, Jan 2025</p></div>
+    <div class="card"><div class="stat paid">1 city</div><h3>First users</h3><p>Pune's naka and site workers (Wakad, Hinjewadi, Hadapsar), reached through NGOs and unions that already help them with wage claims.</p><p class="src">Pilot plan, see launch slide</p></div>
+  </div>
+  <div class="n"><b>Market</b> · 6</div>
+</section>
+
+<!-- 7. Competition -->
+<section class="s">
+  <h2>Existing apps serve the employer. Hazri serves the worker.</h2>
+  <table>
+    <tr><th style="width:26%">Product</th><th style="width:22%">Who keeps the record</th><th style="width:16%">Input</th><th>What's missing for the worker</th></tr>
+    <tr><td>OkStaff, Khatabook staff, HajariBook and similar</td><td>Employer / contractor</td><td>Typing</td><td>The contractor's ledger is exactly the record the worker cannot trust or see.</td></tr>
+    <tr><td>Paper diary</td><td>Worker</td><td>Writing</td><td>Needs literacy; no dates anyone trusts; easy to lose.</td></tr>
+    <tr><td>WhatsApp voice notes</td><td>Worker</td><td>Voice</td><td>No totals, no balance, no confirmation, hard to show in a complaint.</td></tr>
+    <tr><td><b>Hazri</b></td><td><b>Worker, on his own phone</b></td><td><b>Voice</b></td><td><b>Running balance, spoken read-back, optional contractor confirmation, dated record.</b></td></tr>
+  </table>
+  <p class="src" style="font-size:16px;margin-top:16px">I found no worker-owned, voice-first ledger with contractor confirmation. That is a search result, not a claim that none exists.</p>
+  <div class="n"><b>Competition</b> · 7</div>
+</section>
+
+<!-- 8. How it works -->
+<section class="s">
+  <h2>How it works, and why it costs almost nothing to run</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Hear</h3><p>The browser's built-in speech recognition (Web Speech API) in hi-IN and mr-IN. Bhojpuri goes through hi-IN. No API key.</p></div>
+    <div class="card"><h3>Understand</h3><p>Our own parser for Hinglish and Marathi: number words, contractor names in two scripts, Hindi, Marathi and Bhojpuri verbs. No LLM call, so no per-use cost.</p></div>
+    <div class="card"><h3>Speak</h3><p>The phone's own text-to-speech voices read back every entry and balance in the worker's language.</p></div>
+    <div class="card"><h3>Store</h3><p>Entries stay on the worker's phone. Only the contractor's yes / no answer touches the server. Installable as an app (PWA).</p></div>
+  </div>
+  <p style="margin-top:30px">Stack: Next.js, TypeScript, Tailwind. Runs with one command (docker compose up) and deploys free on Vercel. Server cost per worker is close to zero.</p>
+  <div class="n"><b>Technology</b> · 8</div>
+</section>
+
+<!-- 9. Dependencies and risks -->
+<section class="s">
+  <h2>What it depends on, and what happens if that breaks</h2>
+  <table>
+    <tr><th style="width:24%">Dependency</th><th style="width:34%">Risk</th><th>Plan if it gets costly or stops</th></tr>
+    <tr><td>Chrome speech recognition (sent to Google's speech service)</td><td>Free today but needs internet; could be limited, priced, or weak on Bhojpuri and site noise.</td><td>Swap in open Indian models (AI4Bharat IndicConformer, Bhashini APIs) on our own server. The parser and flow stay the same.</td></tr>
+    <tr><td>Phone text-to-speech voices</td><td>Cheap phones may lack a Marathi voice.</td><td>Falls back to the Hindi voice now; next, a server voice (Bhashini / open TTS) cached per phrase.</td></tr>
+    <tr><td>WhatsApp share links</td><td>Contractors may ignore them.</td><td>Silence is recorded as a fact: “no reply in 7 days”. Confirmation is optional.</td></tr>
+    <tr><td>Hosting (Vercel free tier)</td><td>Contractor replies sit in temporary server storage in the demo.</td><td>Move to a small database (Postgres or Vercel Blob), a few dollars a month.</td></tr>
+    <tr><td>The worker's phone</td><td>Phone seized or lost.</td><td>4-digit PIN today; next, encrypted backup tied to his phone number.</td></tr>
+  </table>
+  <div class="n"><b>Dependencies &amp; risks</b> · 9</div>
+</section>
+
+<!-- 10. Launch plan -->
+<section class="s">
+  <h2>Launch plan: through the people workers already trust</h2>
+  <div class="grid g3">
+    <div class="card"><span class="tag">Months 0–3</span><h3 style="margin-top:10px">Pilot in Pune</h3><p>Approach worker NGOs and construction unions that run wage-claim help desks. Onboard 100–200 workers at 3–4 nakas, in person, with the spoken tutorial. Record real site audio to tune the parser.</p></div>
+    <div class="card"><span class="tag">Months 3–9</span><h3 style="margin-top:10px">Spread by WhatsApp</h3><p>Workers share Hazri in their own WhatsApp groups. Every contractor confirmation link also shows other workers what Hazri is. Add a WhatsApp voice-note bot and a missed-call line for phones without Chrome.</p></div>
+    <div class="card"><span class="tag">Months 9–18</span><h3 style="margin-top:10px">Next cities and partners</h3><p>Mumbai and Delhi-NCR nakas; Odia and Bengali. Offer Hazri records as supporting evidence to helplines such as Labourline and to welfare-board registration drives.</p></div>
+  </div>
+  <p style="margin-top:28px"><b>Free for workers, always.</b> Funded by NGO and CSR grants first; later by labour departments and welfare boards that need verified work-day records. <b>We measure:</b> workers logging every week, share of entries confirmed by contractors, and wages recovered with a Hazri record.</p>
+  <div class="n"><b>Go-to-market</b> · 10</div>
+</section>
+
+<!-- 11. Limits -->
+<section class="s">
+  <h2>What we know is not solved yet</h2>
+  <div class="grid g2" style="gap:44px">
+    <ul>
+      <li><b>Real audio.</b> Tested with scripted speech in a browser, not yet with real workers on a noisy site.</li>
+      <li><b>Habit.</b> Workers stop logging without a payoff, so the spoken “you are owed” balance is the day-one reason to open it.</li>
+      <li><b>Evidence.</b> A one-sided voice log is weak proof. Hazri never claims legal validity; we will check the rules with labour lawyers first.</li>
+    </ul>
+    <ul>
+      <li><b>Offline.</b> Speech recognition needs internet today. The passbook, balance and record work offline.</li>
+      <li><b>Contractors.</b> Many will not confirm. That is why silence is recorded, and sending is the worker's choice.</li>
+      <li><b>Bhojpuri.</b> No browser speech locale exists, so it runs through Hindi. Open Bhojpuri models are still weak.</li>
+    </ul>
+  </div>
+  <div class="n"><b>Honest limits</b> · 11</div>
+</section>
+
+<!-- 12. Close + sources -->
+<section class="s">
+  <h2>Speak your day. Know what you are owed.</h2>
+  <p class="lede">Try it in Chrome: hazri-passbook.vercel.app &nbsp;·&nbsp; Code: github.com/0xgokkull/hazri</p>
+  <h3 style="margin-top:44px">Sources</h3>
+  <ul style="margin-top:8px">
+    <li style="font-size:17px">Sapkal, R. S. &amp; Sundar, K. R. S. (2017), on written contracts among informal and migrant workers in India.</li>
+    <li style="font-size:17px">Aajeevika Bureau. India Exclusion Report: Protection of Wages (survey of 300 migrant workers).</li>
+    <li style="font-size:17px">Scroll. Reporting on Labourline wage-dispute recoveries, 2022.</li>
+    <li style="font-size:17px">ActionAid. Survey of 2,500 migrant workers in Patna (phone, WhatsApp and literacy figures).</li>
+    <li style="font-size:17px">Ministry of Labour &amp; Employment, PIB: e-Shram registrations (Dec 2025); BOCW welfare board registrations (Jan 2025).</li>
+    <li style="font-size:17px">AI4Bharat IndicWav2Vec (Javed et al., 2022): Bhojpuri speech recognition accuracy.</li>
+  </ul>
+  <div class="n"><b>Thank you</b> · 12</div>
+</section>
+
+</body>
+</html>

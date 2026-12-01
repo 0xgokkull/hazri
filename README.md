@@ -9,6 +9,9 @@ running "you are owed" balance. Hindi, Marathi, Bhojpuri. No typing anywhere.
 ## Run
 
 ```bash
+docker compose up --build      # http://localhost:3000, no keys or .env needed
+
+# or without Docker:
 npm install
 npm run build && npm start      # http://localhost:3000
 npm test                        # parser + balance tests (22)
@@ -34,6 +37,10 @@ but it does need a network connection.
 3. Say "nahi", then "mile 300". Only the changed part is read back. Say "haan".
 4. Tap "हिसाब सुनाओ": "शर्मा ठेकेदार के … रुपये बाकी हैं, 11 दिन से।"
 5. Tap a row, then "ठेकेदार से पक्का कराओ" to share via WhatsApp; open the link and tap "हाँ, सही है". The row gets a "पक्का" stamp.
+
+## Pitch deck
+
+[docs/Hazri-pitch-deck.pdf](docs/Hazri-pitch-deck.pdf) (source: `docs/pitch-deck.html`).
 
 ## English subtitles (for judges)
 
